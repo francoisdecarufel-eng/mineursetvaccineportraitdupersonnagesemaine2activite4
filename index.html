@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mineurs et Vaccinés - Mission Compréhension</title>
+    <!-- Tailwind CSS pour un design de qualité "Maison d'édition" -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+    <!-- FontAwesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 100%);
+            min-height: 100vh;
+        }
+        h1, h2, .titre-ludique {
+            font-family: 'Comic Neue', cursive;
+        }
+        
+        /* Animations */
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .pulse-hover:hover { transform: scale(1.05); transition: transform 0.2s; }
+        
+        /* Styles pour le texte interactif (TTS) */
+        .sentence {
+            transition: background-color 0.2s, color 0.2s;
+            padding: 2px 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            line-height: 1.8;
+            font-size: 1.15rem;
+        }
+        .sentence:hover {
+            background-color: #fef08a; /* yellow-200 */
+        }
+        .sentence.active-sentence {
+            background-color: #fde047; /* yellow-300 */
+            font-weight: 600;
+            color: #1e3a8a;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Styles pour le portrait interactif */
+        .portrait-card {
+            transition: all 0.3s ease;
+        }
+        .portrait-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Scrollbar personnalisée */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+    <!-- En-tête -->
+    <header class="bg-white shadow-md border-b-4 border-indigo-500 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-500 text-white p-2 rounded-full w-12 h-12 flex items-center justify-center text-xl shadow-inner">
+                    <i class="fas fa-book-reader"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-indigo-900 leading-tight">Mission : Dominic</h1>
+                    <p class="text-sm text-indigo-600 font-semibold">4e année - Compréhension de lecture</p>
+                </div>
+            </div>
+            <!-- Menu de navigation principal -->
+            <nav class="hidden md:flex gap-2">
+                <button onclick="navigate('lecture')" class="nav-btn bg-indigo-50 text-indigo-700 px-4 py-2 rounded-full font-bold hover:bg-indigo-100 transition shadow-sm border border-indigo-200"><i class="fas fa-headphones-alt mr-2"></i>Texte</button>
+                <button onclick="navigate('comprendre')" class="nav-btn bg-white text-slate-600 px-4 py-2 rounded-full font-bold hover:bg-slate-50 transition border border-slate-200"><i class="fas fa-question-circle mr-2"></i>Comprendre</button>
+                <button onclick="navigate('strategies')" class="nav-btn bg-white text-slate-600 px-4 py-2 rounded-full font-bold hover:bg-slate-50 transition border border-slate-200"><i class="fas fa-lightbulb mr-2"></i>Stratégies</button>
+                <button onclick="navigate('portrait')" class="nav-btn bg-white text-slate-600 px-4 py-2 rounded-full font-bold hover:bg-slate-50 transition border border-slate-200"><i class="fas fa-user-astronaut mr-2"></i>Portrait</button>
+                <button onclick="navigate('fluidite')" class="nav-btn bg-white text-slate-600 px-4 py-2 rounded-full font-bold hover:bg-slate-50 transition border border-slate-200"><i class="fas fa-stopwatch mr-2"></i>Fluidité</button>
+                <button onclick="navigate('guide')" class="nav-btn bg-emerald-50 text-emerald-700 px-4 py-2 rounded-full font-bold hover:bg-emerald-100 transition border border-emerald-200"><i class="fas fa-chalkboard-teacher mr-2"></i>Prof</button>
+            </nav>
+            <!-- Menu mobile -->
+            <button class="md:hidden text-2xl text-indigo-600"><i class="fas fa-bars"></i></button>
+        </div>
+    </header>
+
+    <!-- Conteneur principal -->
+    <main class="max-w-6xl mx-auto px-4 mt-8">
+        
+        <!-- SECTION 1 : LECTURE (TTS) -->
+        <section id="sec-lecture" class="view-section fade-in">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-indigo-100">
+                <div class="bg-indigo-500 text-white p-6 flex flex-col lg:flex-row justify-between items-center gap-6">
+                    <div>
+                        <h2 class="text-3xl font-bold"><i class="fas fa-book-open mr-3"></i>Lis ou écoute le texte</h2>
+                        <p class="text-indigo-100 mt-1">Sélectionne ton style d'écoute et clique sur une phrase pour commencer !</p>
+                    </div>
+                    
+                    <!-- Choix du Conteur / Voix -->
+                    <div class="flex flex-col sm:flex-row items-center gap-4 bg-white/10 p-3 rounded-2xl backdrop-blur-md">
+                        <!-- Sélecteur de style de voix -->
+                        <div class="flex bg-slate-900/40 p-1 rounded-xl">
+                            <button id="style-enseignant" onclick="selectVoiceStyle('teacher')" class="px-3 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-indigo-600 text-white">
+                                🏫 Enseignant.e
+                            </button>
+                            <button id="style-conteur" onclick="selectVoiceStyle('storyteller')" class="px-3 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-2 text-indigo-100 hover:text-white">
+                                🪗 Conteur (F. Pellerin)
+                            </button>
+                        </div>
+
+                        <!-- Contrôles Audio TTS -->
+                        <div class="flex items-center gap-2">
+                            <button id="btn-play" class="w-10 h-10 bg-white text-indigo-600 rounded-full flex items-center justify-center text-lg hover:scale-115 transition shadow-lg" title="Lire">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <button id="btn-pause" class="w-10 h-10 bg-white text-indigo-600 rounded-full flex items-center justify-center text-lg hover:scale-115 transition shadow-lg hidden" title="Pause">
+                                <i class="fas fa-pause"></i>
+                            </button>
+                            <button id="btn-stop" class="w-9 h-9 bg-red-400 text-white rounded-full flex items-center justify-center hover:scale-110 transition shadow" title="Arrêter">
+                                <i class="fas fa-square"></i>
+                            </button>
+                            <div class="flex flex-col items-center ml-1">
+                                <label for="speed" class="text-[10px] font-bold mb-0.5">Vitesse</label>
+                                <input type="range" id="speed" min="0.6" max="1.4" step="0.1" value="1" class="w-20 accent-indigo-300">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-8 md:p-12 text-lg text-slate-700 bg-slate-50 leading-relaxed" id="texte-container">
+                    <!-- Le texte sera injecté ici par JavaScript pour la gestion des phrases cliquables -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2 : COMPRENDRE -->
+        <section id="sec-comprendre" class="view-section hidden fade-in">
+            <h2 class="text-3xl font-bold text-indigo-900 mb-6 titre-ludique text-center"><i class="fas fa-search mr-2"></i>Mission : Détective de l'histoire</h2>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Question 1 : Explicite -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border-l-8 border-sky-400 relative overflow-hidden">
+                    <span class="absolute top-2 right-2 bg-sky-100 text-sky-700 text-xs font-bold px-2 py-1 rounded">Repérage (Explicite)</span>
+                    <h3 class="text-xl font-bold mb-4 mt-2">1. Qui est attaché à une chaise avec du papier collant ?</h3>
+                    <div class="space-y-3" id="q1-options">
+                        <button class="w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 transition font-semibold" onclick="checkAnswer('q1', this, false)">Anthony</button>
+                        <button class="w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 transition font-semibold" onclick="checkAnswer('q1', this, true)">Xavier Beaulieu</button>
+                        <button class="w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 transition font-semibold" onclick="checkAnswer('q1', this, false)">Dominic</button>
+                    </div>
+                    <div id="q1-feedback" class="mt-4 hidden p-3 rounded-lg font-bold"></div>
+                </div>
+
+                <!-- Question 2 : Implicite -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border-l-8 border-purple-400 relative overflow-hidden">
+                    <span class="absolute top-2 right-2 bg-purple-100 text-purple-700 text-xs font-bold px-2 py-1 rounded">Inférence (Implicite)</span>
+                    <h3 class="text-xl font-bold mb-4 mt-2">2. Pourquoi Anthony s'efface-t-il avec la brosse à tableau ?</h3>
+                    <div class="space-y-3" id="q2-options">
+                        <button class="w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-purple-400 hover:bg-purple-50 transition font-semibold" onclick="checkAnswer('q2', this, false)">Parce qu'il est magicien dans la vraie vie.</button>
+                        <button class="w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-purple-400 hover:bg-purple-50 transition font-semibold" onclick="checkAnswer('q2', this, false)">Parce que la brosse est toxique.</button>
+                        <button class="w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-purple-400 hover:bg-purple-50 transition font-semibold" onclick="checkAnswer('q2', this, true)">Parce que c'est un cauchemar où les erreurs à l'école sont punies de façon imaginaire et exagérée.</button>
+                    </div>
+                    <div id="q2-feedback" class="mt-4 hidden p-3 rounded-lg font-bold"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3 : STRATÉGIES ET MOTS -->
+        <section id="sec-strategies" class="view-section hidden fade-in">
+            <h2 class="text-3xl font-bold text-indigo-900 mb-6 titre-ludique text-center"><i class="fas fa-brain mr-2"></i>Le coin des stratégies</h2>
+            
+            <div class="bg-white rounded-3xl shadow-lg p-8 mb-8 border-t-8 border-yellow-400">
+                <h3 class="text-2xl font-bold mb-2 text-yellow-600"><i class="fas fa-magic mr-2"></i>Procédé d'auteur : La Métaphore</h3>
+                <p class="text-slate-600 mb-6">L'auteur utilise des images fortes pour nous faire ressentir les émotions de Dominic. Clique sur les éléments de la phrase pour découvrir ce qu'ils cachent !</p>
+                
+                <div class="bg-yellow-50 p-6 rounded-2xl text-center mb-6 border border-yellow-200">
+                    <p class="text-2xl font-bold text-slate-800 font-serif italic">
+                        « Je serai comme un <button class="text-yellow-600 hover:text-yellow-800 underline decoration-yellow-400 decoration-4 cursor-pointer relative group" onclick="toggleTooltip('tt-papillon')">papillon<span id="tt-papillon" class="hidden absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 bg-slate-800 text-white text-sm p-3 rounded-lg shadow-xl font-sans not-italic">Le papillon représente quelque chose de petit, fragile et sans défense.</span></button> qu'on veut <button class="text-red-500 hover:text-red-700 underline decoration-red-400 decoration-4 cursor-pointer relative group" onclick="toggleTooltip('tt-epingler')">épingler<span id="tt-epingler" class="hidden absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 bg-slate-800 text-white text-sm p-3 rounded-lg shadow-xl font-sans not-italic">L'épingle représente l'aiguille de la seringue (le vaccin).</span></button> pour l'exposer. »
+                    </p>
+                </div>
+                
+                <div class="bg-indigo-50 p-4 rounded-xl">
+                    <p class="font-bold text-indigo-900"><i class="fas fa-info-circle mr-2"></i>Que veut dire cette comparaison ?</p>
+                    <p class="mt-2 text-slate-700">Dominic est terrifié par l'aiguille. En se comparant à un papillon épinglé, il nous montre qu'il se sent prisonnier sur sa chaise, incapable de fuir, et que la piqûre lui semble être une blessure terrible. C'est une exagération (dramatisation) typique de son imagination !</p>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-3xl shadow-lg p-8 border-t-8 border-emerald-400">
+                <h3 class="text-2xl font-bold mb-2 text-emerald-600"><i class="fas fa-link mr-2"></i>Stratégie : Faire des liens</h3>
+                <p class="text-slate-700 mb-4">Relie ce qui se passe dans le rêve de Dominic avec la réalité à la fin du texte.</p>
+                <div class="flex flex-col md:flex-row gap-4 items-center justify-center">
+                    <div class="bg-slate-100 p-4 rounded-xl text-center w-full md:w-1/3">
+                        <i class="fas fa-ghost text-4xl text-slate-400 mb-2"></i>
+                        <p class="font-bold">Le rêve : Madame Piqûre et sa seringue géante</p>
+                    </div>
+                    <i class="fas fa-arrow-right text-3xl text-emerald-500 hidden md:block"></i>
+                    <i class="fas fa-arrow-down text-3xl text-emerald-500 md:hidden"></i>
+                    <div class="bg-emerald-50 p-4 rounded-xl text-center w-full md:w-1/3 border-2 border-emerald-200">
+                        <i class="fas fa-syringe text-4xl text-emerald-500 mb-2"></i>
+                        <p class="font-bold">La réalité : Le vaccin contre l'hépatite B aujourd'hui</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4 : PORTRAIT -->
+        <section id="sec-portrait" class="view-section hidden fade-in">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold text-indigo-900 titre-ludique">Le Profil de Dominic</h2>
+                <p class="text-lg text-slate-600 mt-2">Découvre qui est vraiment notre personnage principal !</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Colonne Gauche : Avatar et Émotions -->
+                <div class="lg:col-span-1 flex flex-col gap-6">
+                    <div class="bg-white rounded-3xl shadow-xl p-6 text-center border-b-4 border-indigo-400 relative overflow-hidden">
+                        <div class="absolute -top-10 -right-10 w-32 h-32 bg-indigo-100 rounded-full opacity-50"></div>
+                        <div class="w-32 h-32 bg-indigo-100 rounded-full mx-auto flex items-center justify-center mb-4 border-4 border-white shadow-lg relative z-10">
+                            <i class="fas fa-child text-6xl text-indigo-500"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-800">Dominic</h3>
+                        <p class="text-indigo-600 font-bold mb-4">L'enfant à l'imagination débordante</p>
+                        
+                        <div class="bg-slate-50 rounded-xl p-4 text-left shadow-inner">
+                            <h4 class="font-bold text-slate-700 mb-2 border-b pb-1"><i class="fas fa-heartbeat text-red-500 mr-2"></i>Ses émotions (Électrocardiogramme)</h4>
+                            <div class="flex flex-wrap gap-2 mt-3">
+                                <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-bold shadow-sm">Terreur</span>
+                                <span class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-sm font-bold shadow-sm">Inquiétude</span>
+                                <span class="bg-sky-100 text-sky-700 px-3 py-1 rounded-full text-sm font-bold shadow-sm">Confusion</span>
+                                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold shadow-sm">Soulagement</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonne Droite : Analyse détaillée interactive -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-3xl shadow-xl p-2 h-full">
+                        <!-- Onglets internes -->
+                        <div class="flex flex-wrap gap-2 p-4 bg-slate-50 rounded-t-2xl border-b">
+                            <button onclick="showPortraitTab('pensees')" id="tab-pensees" class="portrait-tab bg-indigo-600 text-white px-5 py-2 rounded-full font-bold shadow-md transition">💭 Ce qu'il pense</button>
+                            <button onclick="showPortraitTab('actions')" id="tab-actions" class="portrait-tab bg-white text-slate-600 hover:bg-slate-100 px-5 py-2 rounded-full font-bold transition border">👀 Ce qu'il fait</button>
+                            <button onclick="showPortraitTab('forces')" id="tab-forces" class="portrait-tab bg-white text-slate-600 hover:bg-slate-100 px-5 py-2 rounded-full font-bold transition border">⭐ Forces</button>
+                            <button onclick="showPortraitTab('faiblesses')" id="tab-faiblesses" class="portrait-tab bg-white text-slate-600 hover:bg-slate-100 px-5 py-2 rounded-full font-bold transition border">⚠️ Faiblesses</button>
+                        </div>
+                        
+                        <!-- Contenu des onglets -->
+                        <div class="p-6">
+                            <!-- Pensées -->
+                            <div id="content-pensees" class="portrait-content fade-in">
+                                <h3 class="text-xl font-bold text-indigo-800 mb-4">Dans la tête de Dominic...</h3>
+                                <ul class="space-y-4">
+                                    <li class="flex gap-4 items-start bg-indigo-50 p-4 rounded-xl">
+                                        <div class="bg-indigo-200 p-2 rounded-full text-indigo-700"><i class="fas fa-question"></i></div>
+                                        <div>
+                                            <p class="font-bold text-slate-800">Il se questionne beaucoup</p>
+                                            <p class="text-sm text-slate-600">Il essaie de comprendre ce qui se passe dans son rêve : "Qu'est-ce qui se passe ici ?"</p>
+                                        </div>
+                                    </li>
+                                    <li class="flex gap-4 items-start bg-indigo-50 p-4 rounded-xl">
+                                        <div class="bg-indigo-200 p-2 rounded-full text-indigo-700"><i class="fas fa-theater-masks"></i></div>
+                                        <div>
+                                            <p class="font-bold text-slate-800">Il exagère les situations (Dramatisation)</p>
+                                            <p class="text-sm text-slate-600">Dans son esprit, une simple infirmière devient un monstre ("yeux injectés de sang", aiguille géante).</p>
+                                        </div>
+                                    </li>
+                                </ul>
+                                <div class="mt-6 bg-slate-800 text-white p-4 rounded-xl border-l-4 border-yellow-400">
+                                    <p class="font-bold text-yellow-400 text-sm uppercase mb-1">Inférence de lecteur</p>
+                                    <p>Dominic interprète le monde avec son point de vue d’enfant. Il transforme sa peur d'un vaccin en un véritable film d'horreur comique !</p>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div id="content-actions" class="portrait-content hidden fade-in">
+                                <h3 class="text-xl font-bold text-sky-800 mb-4">Ce qu'il fait...</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="border-2 border-sky-100 p-4 rounded-xl hover:bg-sky-50 transition">
+                                        <i class="fas fa-bolt text-2xl text-sky-400 mb-2"></i>
+                                        <p class="font-bold text-slate-800">Il réagit rapidement</p>
+                                        <p class="text-sm text-slate-600 mt-1">Il court, il crie, il tente de se débattre farouchement sur la chaise.</p>
+                                    </div>
+                                    <div class="border-2 border-sky-100 p-4 rounded-xl hover:bg-sky-50 transition">
+                                        <i class="fas fa-eye text-2xl text-sky-400 mb-2"></i>
+                                        <p class="font-bold text-slate-800">Il observe les détails</p>
+                                        <p class="text-sm text-slate-600 mt-1">Il remarque les rouleaux de ruban adhésif, le texte au tableau, l'hippopotame dans le seau.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Forces -->
+                            <div id="content-forces" class="portrait-content hidden fade-in">
+                                <h3 class="text-xl font-bold text-emerald-800 mb-4">Les forces de Dominic</h3>
+                                <div class="flex flex-wrap gap-3">
+                                    <div class="bg-emerald-100 text-emerald-800 px-4 py-3 rounded-lg flex items-center gap-3 w-full">
+                                        <i class="fas fa-search text-2xl"></i>
+                                        <div><p class="font-bold">Observateur</p><p class="text-xs">Il voit et décrit tous les détails étranges.</p></div>
+                                    </div>
+                                    <div class="bg-emerald-100 text-emerald-800 px-4 py-3 rounded-lg flex items-center gap-3 w-full">
+                                        <i class="fas fa-smile-beam text-2xl"></i>
+                                        <div><p class="font-bold">Expressif et Humoristique</p><p class="text-xs">Il a une façon très drôle et vivante de raconter son cauchemar.</p></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Faiblesses -->
+                            <div id="content-faiblesses" class="portrait-content hidden fade-in">
+                                <h3 class="text-xl font-bold text-orange-800 mb-4">Les faiblesses de Dominic</h3>
+                                <div class="flex flex-wrap gap-3">
+                                    <div class="bg-orange-100 text-orange-800 px-4 py-3 rounded-lg flex items-center gap-3 w-full">
+                                        <i class="fas fa-exclamation-triangle text-2xl"></i>
+                                        <div><p class="font-bold">Se laisse envahir par ses émotions</p><p class="text-xs">La peur le contrôle complètement dans son rêve (et au réveil).</p></div>
+                                    </div>
+                                    <div class="bg-orange-100 text-orange-800 px-4 py-3 rounded-lg flex items-center gap-3 w-full">
+                                        <i class="fas fa-microscope text-2xl"></i>
+                                        <div><p class="font-bold">S'emballe trop vite</p><p class="text-xs">Il exagère les choses et s'imagine le pire (le papillon épinglé) pour un simple vaccin.</p></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5 : FLUIDITÉ (Chronomètre) -->
+        <section id="sec-fluidite" class="view-section hidden fade-in">
+            <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl shadow-2xl p-8 text-white text-center">
+                <h2 class="text-4xl font-bold mb-4 titre-ludique">Le défi du Guépard ! <i class="fas fa-tachometer-alt ml-2"></i></h2>
+                <p class="text-lg mb-8 opacity-90">Entraîne-toi à lire ce paragraphe avec fluidité. Démarre le chrono, lis à voix haute de façon expressive, puis arrête-le !</p>
+                
+                <div class="bg-white text-slate-800 p-8 rounded-2xl text-left text-xl shadow-inner mb-8 leading-relaxed max-w-3xl mx-auto border-4 border-indigo-300">
+                    « Madame Piqûre me fait face, les yeux injectés de sang, elle trouve une aiguille dans une botte de foin et la met au bout de sa seringue. L'aiguille est aussi longue qu'un crayon. Je me débats farouchement pour me libérer, mais en vain. Je suis immobilisé. »
+                </div>
+
+                <div class="flex flex-col items-center gap-4">
+                    <div id="chrono-display" class="text-6xl font-mono font-bold bg-black/20 px-8 py-4 rounded-2xl">00:00</div>
+                    <div class="flex gap-4">
+                        <button id="btn-start-chrono" onclick="startChrono()" class="bg-emerald-400 hover:bg-emerald-500 text-emerald-900 font-bold px-8 py-3 rounded-full text-xl shadow-lg transition transform hover:scale-105">Go !</button>
+                        <button id="btn-stop-chrono" onclick="stopChrono()" class="bg-red-400 hover:bg-red-500 text-red-900 font-bold px-8 py-3 rounded-full text-xl shadow-lg transition transform hover:scale-105 hidden">Terminé</button>
+                    </div>
+                    <p id="chrono-feedback" class="mt-4 text-xl font-bold hidden bg-yellow-300 text-yellow-900 px-6 py-2 rounded-full animate-bounce">Superbe lecture expressive !</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6 : GUIDE DU MAÎTRE -->
+        <section id="sec-guide" class="view-section hidden fade-in">
+            <div class="bg-emerald-800 text-white p-8 rounded-3xl shadow-xl">
+                <div class="flex items-center gap-4 mb-6">
+                    <i class="fas fa-chalkboard-teacher text-5xl text-emerald-300"></i>
+                    <h2 class="text-3xl font-bold">Guide de l'enseignant.e</h2>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold text-emerald-300 mb-3 border-b border-emerald-600 pb-2">🎯 Intentions pédagogiques (Échelons 6-7)</h3>
+                        <ul class="list-disc list-inside space-y-2 text-emerald-50">
+                            <li>Dégager des éléments d'information explicites (repérage).</li>
+                            <li>Faire des inférences pour comprendre les émotions et le point de vue d'un personnage.</li>
+                            <li>Reconnaître et interpréter une figure de style (métaphore).</li>
+                            <li>S'exercer à la fluidité en lecture expressive.</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xl font-bold text-emerald-300 mb-3 border-b border-emerald-600 pb-2">💡 Message clé pour la classe</h3>
+                        <div class="bg-emerald-900/50 p-4 rounded-xl border border-emerald-600">
+                            <p class="italic text-emerald-100">"Le portrait de Dominic n’est pas fixe : il change selon ses expériences, ses émotions et ses décisions dans l’histoire. Il voit le monde à travers ses émotions d'enfant, ce qui nous oblige à lire entre les lignes pour comprendre la vraie situation."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-white text-slate-800 p-6 rounded-2xl">
+                    <h3 class="text-xl font-bold text-emerald-700 mb-4"><i class="fas fa-comments mr-2"></i>Questions essentielles (Animation collective)</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-200 text-emerald-800 font-bold px-3 py-1 rounded-full text-sm">1</span>
+                            <p><strong>Quelle émotion Dominic ressent-il dans ce passage ?</strong> (Chercher les indices : "je cours", "cri", "terreur", puis "soulagement" à la fin).</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-200 text-emerald-800 font-bold px-3 py-1 rounded-full text-sm">2</span>
+                            <p><strong>L'imagination de Dominic : est-ce une force ou une faiblesse ? Pourquoi ?</strong> (Débat : force car il est créatif et drôle, faiblesse car ça lui crée des angoisses inutiles).</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-200 text-emerald-800 font-bold px-3 py-1 rounded-full text-sm">3</span>
+                            <p><strong>Qu'est-ce que ce cauchemar nous apprend sur ce qu'il vit à l'école ?</strong> (Il trouve peut-être l'école exigeante - les fautes punies - et redoute la journée de vaccination).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- 1. NAVIGATION ENTRE LES SECTIONS ---
+        function navigate(sectionId) {
+            // Cacher toutes les sections
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            // Afficher la section demandée
+            document.getElementById('sec-' + sectionId).classList.remove('hidden');
+            
+            // Mettre à jour le style des boutons du menu
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-700', 'bg-emerald-50', 'text-emerald-700');
+                btn.classList.add('bg-white', 'text-slate-600');
+                if(btn.innerHTML.includes('Prof') && sectionId === 'guide') {
+                    btn.classList.remove('bg-white', 'text-slate-600');
+                    btn.classList.add('bg-emerald-50', 'text-emerald-700');
+                }
+            });
+            
+            // Bouton actif
+            const activeBtn = event ? event.currentTarget : null;
+            if(sectionId !== 'guide' && activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-slate-600');
+                activeBtn.classList.add('bg-indigo-50', 'text-indigo-700');
+            }
+
+            // Si on quitte la section lecture, on coupe l'audio
+            if(sectionId !== 'lecture') {
+                stopTTS();
+            }
+        }
+
+        // --- 2. GESTION DU TEXT-TO-SPEECH (TTS) ---
+        const textePhrases = [
+            "Même s'il fait sombre, je cours en tout sens.",
+            "Mes pas sur le plancher résonnent dans le couloir de l'école.",
+            "- Au secours !",
+            "La voix aiguë que je reconnais provient de ma classe, là où il y a de la lumière.",
+            "J'ouvre la porte.",
+            "La scène m'arrache un cri.",
+            "- Aidez-moi, s'il vous plaît, gémit Xavier Beaulieu, attaché par des élèves à une chaise avec du... papier collant.",
+            "Des centaines de rouleaux vides jonchent le sol.",
+            "Une femme habillée de blanc lui met un gros pansement sur la bouche pour l'empêcher de hurler.",
+            "- Tu vas te taire, espèce de peureux ! lui crie-t-elle dans les oreilles. Tu es en retenue !",
+            "Au tableau, mon meilleur ami Anthony écrit à la craie : \"Il faut toujour écouter madame Piqûre.\"",
+            "Il a reproduit cette phrase des dizaines et des dizaines de fois.",
+            "- Anthony, qu'est-ce qui se passe ici ? lui dis-je.",
+            "- Faute ! Faute ! Faute ! disent les élèves qui remplissent la classe.",
+            "Anthony a les yeux fermés.",
+            "Il se tourne en direction du tableau. Il secoue la tête.",
+            "- C'est vrai, j'ai fait une faute, constate-t-il.",
+            "Toujours prend toujours son \"S\".",
+            "Geneviève, mon professeur, s'approche.",
+            "- Tu connais la punition ? dit-elle d'une voix lugubre, en lui remettant une brosse à tableau.",
+            "- Oui, je dois m'effacer...",
+            "Anthony prend la brosse et commence à la passer sur ses jambes... qui disparaissent !",
+            "Des parties de son corps s'évanouissent dans l'air. Il ne lui reste plus que la main et la tête.",
+            "- Il fallait me corriger, Doum-Doum, me dit la bouche d'Anthony, sur un ton de regret.",
+            "Je hurle de terreur. On ne le voit plus. La brosse tombe lourdement par terre.",
+            "- Noooon !",
+            "La porte de la classe claque derrière moi.",
+            "Je ne peux pas saisir la poignée parce que quelqu'un l'a effacée.",
+            "Je n'ai pas le temps d'en dessiner une nouvelle.",
+            "Des élèves me saisissent par les bras et me forcent à prendre place sur la chaise du professeur.",
+            "Madame Piqûre me fait face, les yeux injectés de sang, elle trouve une aiguille dans une botte de foin et la met au bout de sa seringue.",
+            "L'aiguille est aussi longue qu'un crayon.",
+            "Je me débats farouchement pour me libérer, mais en vain. Je suis immobilisé.",
+            "Je sens que quelqu'un remonte la manche de mon gilet.",
+            "C'est Xavier Beaulieu ! Ses yeux sont fermés, lui aussi est sous le pouvoir de la dame en blanc.",
+            "Avec un gros stylo feutre noir, il barbouille un cercle sur mon bras droit, comme une cible.",
+            "Au centre, là où se trouve un gros point noir, il griffonne : \"Piquez ici.\"",
+            "Madame Piqûre s'empare d'une grosse éponge.",
+            "Elle la plonge dans le seau d'eau, où baigne un hippopotame, et elle me badigeonne rudement tout le bras droit !",
+            "- Non. Je suis droitier ! Je suis droitier !",
+            "Des élèves qui ont aussi les yeux fermés, transportent une énorme seringue.",
+            "Madame Piqûre dirige la pointe de l'aiguille vers mon bras.",
+            "- Ne bouge pas ! Ça ne te fera pas mal... Mais je peux me tromper !",
+            "Et elle éclate d'un rire épouvantable.",
+            "Je détourne la tête et je serre les dents, persuadé que l'aiguille me transpercera le bras.",
+            "Je serai comme un papillon qu'on veut épingler pour l'exposer.",
+            "Un papillon épinglé... un papillon épinglé...",
+            "- Dominic, mon chéri. Réveille-toi, mon grand. Tu fais un cauchemar.",
+            "- Qu... Quoi ?",
+            "Ma mère me caresse doucement le bras. Je pousse un soupir de soulagement.",
+            "Ouf ! Je suis dans mon lit, en toute sécurité. C'est le matin. Le soleil perce les rideaux.",
+            "Je cache mon visage dans la robe de chambre de ma mère.",
+            "Rassuré, je lui raconte mon mauvais rêve.",
+            "- Je ne pensais pas que le vaccin contre l'hépatite B te troublerait à ce point.",
+            "Je mets du temps à comprendre.",
+            "- Le vaccin ?",
+            "- Oui, mon chéri... C'est aujourd'hui.",
+            "Je recommence à crier."
+        ];
+
+        const container = document.getElementById('texte-container');
+        const synth = window.speechSynthesis;
+        let isPlaying = false;
+        let isPaused = false;
+        let currentSentenceIndex = 0;
+        let voices = [];
+        let activeStyle = 'teacher'; // Styles possibles: 'teacher' ou 'storyteller'
+        
+        // Variables pour forcer deux profils vocaux distincts
+        let teacherVoice = null;
+        let storytellerVoice = null;
+        
+        // Initialiser les voix et chercher deux profils différents dans le système
+        function loadVoices() {
+            voices = synth.getVoices();
+            const frVoices = voices.filter(v => v.lang.startsWith('fr'));
+            
+            if (frVoices.length > 0) {
+                // Noms courants de voix masculines (graves) sur Windows/Mac/iOS/Android
+                const maleNames = ['paul', 'claude', 'thomas', 'nicolas', 'daniel', 'jacques', 'martin', 'david'];
+                // Noms courants de voix féminines (claires)
+                const femaleNames = ['caroline', 'amelie', 'audrey', 'marie', 'julie', 'chloe', 'sylvie', 'alice', 'hortense'];
+
+                // 1. Assigner une voix masculine au conteur si disponible sur l'appareil
+                storytellerVoice = frVoices.find(v => maleNames.some(name => v.name.toLowerCase().includes(name)));
+                
+                // 2. Assigner une voix féminine à l'enseignante si disponible
+                teacherVoice = frVoices.find(v => femaleNames.some(name => v.name.toLowerCase().includes(name)));
+
+                // 3. Solutions de repli si les noms spécifiques ne sont pas trouvés
+                if (!teacherVoice) teacherVoice = frVoices[0];
+                if (!storytellerVoice) {
+                    // Si on a plus d'une voix française, forcer une voix différente
+                    storytellerVoice = frVoices.length > 1 ? frVoices.find(v => v.name !== teacherVoice.name) : teacherVoice;
+                }
+            }
+        }
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        // Générer le HTML du texte
+        textePhrases.forEach((phrase, index) => {
+            const span = document.createElement('span');
+            span.className = 'sentence mr-1 mb-1 inline-block';
+            span.textContent = phrase + " ";
+            span.id = `sentence-${index}`;
+            span.onclick = () => playFrom(index);
+            container.appendChild(span);
+        });
+
+        // Contrôles UI Audio
+        const btnPlay = document.getElementById('btn-play');
+        const btnPause = document.getElementById('btn-pause');
+        const btnStop = document.getElementById('btn-stop');
+        const speedInput = document.getElementById('speed');
+
+        function highlightSentence(index) {
+            document.querySelectorAll('.sentence').forEach(el => el.classList.remove('active-sentence'));
+            if(index >= 0 && index < textePhrases.length) {
+                document.getElementById(`sentence-${index}`).classList.add('active-sentence');
+            }
+        }
+
+        // Jingle Web Audio API inspiré de la guitare/harmonica de Fred Pellerin
+        function playFolkJingle() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                
+                const now = ctx.currentTime;
+                
+                // Fonction pour jouer un pincement de corde folk (ondes triangles chaleureuses)
+                function playPluck(pitch, delay, duration) {
+                    const osc = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    
+                    osc.type = 'triangle'; 
+                    osc.frequency.setValueAtTime(pitch, now + delay);
+                    
+                    gainNode.gain.setValueAtTime(0.3, now + delay);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + delay + duration);
+                    
+                    osc.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    
+                    osc.start(now + delay);
+                    osc.stop(now + delay + duration);
+                }
+
+                // Petit arpège folk chaleureux (Do - Sol - Do)
+                playPluck(261.63, 0.0, 0.8); // Do3
+                playPluck(392.00, 0.15, 0.6); // Sol3
+                playPluck(523.25, 0.3, 0.8); // Do4
+            } catch(e) {
+                console.log("AudioContext non supporté ou bloqué.");
+            }
+        }
+
+        // Sélectionner le style de voix
+        function selectVoiceStyle(style) {
+            activeStyle = style;
+            const btnTeacher = document.getElementById('style-enseignant');
+            const btnConteur = document.getElementById('style-conteur');
+            
+            if (style === 'teacher') {
+                btnTeacher.className = "px-3 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-indigo-600 text-white shadow-md";
+                btnConteur.className = "px-3 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-2 text-indigo-100 hover:text-white";
+                speedInput.value = "1";
+            } else {
+                btnTeacher.className = "px-3 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-2 text-indigo-100 hover:text-white";
+                btnConteur.className = "px-3 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-amber-600 text-white shadow-md";
+                speedInput.value = "0.8"; // Vitesse de conteur légèrement plus lente par défaut
+                playFolkJingle();
+            }
+            
+            // Si on est déjà en train de lire, on relance pour appliquer le nouveau style
+            if (isPlaying) {
+                playFrom(currentSentenceIndex);
+            }
+        }
+
+        function speakSentence(index) {
+            if (index >= textePhrases.length) {
+                stopTTS(); // Fin du texte
+                return;
+            }
+            currentSentenceIndex = index;
+            highlightSentence(index);
+            
+            const utterThis = new SpeechSynthesisUtterance(textePhrases[index]);
+            
+            // Appliquer les profils vocaux
+            if (activeStyle === 'storyteller' && storytellerVoice) {
+                utterThis.voice = storytellerVoice;
+                // Style Conteur : Vitesse ralentie, tonalité beaucoup plus grave (pitch)
+                utterThis.rate = parseFloat(speedInput.value) * 0.85; 
+                utterThis.pitch = 0.6; // Très grave pour compenser si c'est la même voix
+            } else if (teacherVoice) {
+                utterThis.voice = teacherVoice;
+                // Style Enseignant : Vitesse normale, tonalité plus haute et claire
+                utterThis.rate = parseFloat(speedInput.value);
+                utterThis.pitch = 1.15; // Légèrement plus aigu
+            } else {
+                // Secours générique
+                utterThis.lang = 'fr-CA';
+                utterThis.rate = parseFloat(speedInput.value);
+            }
+
+            utterThis.onend = function (event) {
+                if (isPlaying && !isPaused) {
+                    // Si on est en mode conteur, on ajoute une micro-pause de transition entre les phrases
+                    const pauseTime = activeStyle === 'storyteller' ? 450 : 100;
+                    setTimeout(() => {
+                        if (isPlaying && !isPaused) {
+                            speakSentence(index + 1);
+                        }
+                    }, pauseTime);
+                }
+            };
+            
+            utterThis.onerror = function(event) {
+                if (event.error === 'interrupted' || event.error === 'canceled') return;
+                console.error('SpeechSynthesisError', event);
+            };
+
+            synth.speak(utterThis);
+        }
+
+        function playTTS() {
+            if(isPaused) {
+                synth.resume();
+                isPaused = false;
+                isPlaying = true;
+                updateAudioButtons();
+            } else {
+                synth.cancel(); // Sécurité
+                isPlaying = true;
+                isPaused = false;
+                setTimeout(() => {
+                    speakSentence(currentSentenceIndex);
+                    updateAudioButtons();
+                }, 50);
+            }
+        }
+
+        function pauseTTS() {
+            synth.pause();
+            isPaused = true;
+            isPlaying = false;
+            updateAudioButtons();
+        }
+
+        function stopTTS() {
+            synth.cancel();
+            isPlaying = false;
+            isPaused = false;
+            currentSentenceIndex = 0;
+            highlightSentence(-1); // Enlever highlight
+            updateAudioButtons();
+        }
+
+        function playFrom(index) {
+            synth.cancel();
+            isPlaying = true;
+            isPaused = false;
+            setTimeout(() => {
+                speakSentence(index);
+                updateAudioButtons();
+            }, 50);
+        }
+
+        function updateAudioButtons() {
+            if (isPlaying) {
+                btnPlay.classList.add('hidden');
+                btnPause.classList.remove('hidden');
+            } else {
+                btnPlay.classList.remove('hidden');
+                btnPause.classList.add('hidden');
+            }
+        }
+
+        btnPlay.addEventListener('click', playTTS);
+        btnPause.addEventListener('click', pauseTTS);
+        btnStop.addEventListener('click', stopTTS);
+
+        // --- 3. GESTION DU QUIZ ---
+        function checkAnswer(questionId, btnElement, isCorrect) {
+            const container = document.getElementById(questionId + '-options');
+            const buttons = container.querySelectorAll('button');
+            buttons.forEach(b => {
+                b.classList.remove('bg-green-100', 'border-green-500', 'bg-red-100', 'border-red-500', 'text-green-800', 'text-red-800');
+                b.classList.add('bg-white');
+            });
+
+            const feedback = document.getElementById(questionId + '-feedback');
+            feedback.classList.remove('hidden');
+
+            if(isCorrect) {
+                btnElement.classList.remove('bg-white');
+                btnElement.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                feedback.classList.add('bg-green-200', 'text-green-900');
+                feedback.classList.remove('bg-red-200', 'text-red-900');
+                feedback.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Excellente réponse !';
+            } else {
+                btnElement.classList.remove('bg-white');
+                btnElement.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                feedback.classList.add('bg-red-200', 'text-red-900');
+                feedback.classList.remove('bg-green-200', 'text-green-900');
+                feedback.innerHTML = '<i class="fas fa-times-circle mr-2"></i>Oups, relis bien le texte et essaie encore.';
+            }
+        }
+
+        // --- 4. PORTRAIT INTERACTIF ---
+        function showPortraitTab(tabName) {
+            document.querySelectorAll('.portrait-content').forEach(content => content.classList.add('hidden'));
+            document.getElementById('content-' + tabName).classList.remove('hidden');
+            
+            document.querySelectorAll('.portrait-tab').forEach(tab => {
+                tab.classList.remove('bg-indigo-600', 'text-white');
+                tab.classList.add('bg-white', 'text-slate-600');
+            });
+            const activeTab = document.getElementById('tab-' + tabName);
+            activeTab.classList.remove('bg-white', 'text-slate-600');
+            activeTab.classList.add('bg-indigo-600', 'text-white');
+        }
+
+        // --- 5. INFOBULLES (Tooltips Métaphore) ---
+        function toggleTooltip(id) {
+            const el = document.getElementById(id);
+            if(el.classList.contains('hidden')) {
+                document.querySelectorAll('span[id^="tt-"]').forEach(tt => tt.classList.add('hidden'));
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        // --- 6. CHRONOMÈTRE DE FLUIDITÉ ---
+        let chronoInterval;
+        let seconds = 0;
+        
+        function updateChronoDisplay() {
+            const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            document.getElementById('chrono-display').innerText = `${mins}:${secs}`;
+        }
+
+        function startChrono() {
+            clearInterval(chronoInterval);
+            seconds = 0;
+            updateChronoDisplay();
+            document.getElementById('btn-start-chrono').classList.add('hidden');
+            document.getElementById('btn-stop-chrono').classList.remove('hidden');
+            document.getElementById('chrono-feedback').classList.add('hidden');
+            
+            chronoInterval = setInterval(() => {
+                seconds++;
+                updateChronoDisplay();
+            }, 1000);
+        }
+
+        function stopChrono() {
+            clearInterval(chronoInterval);
+            document.getElementById('btn-start-chrono').classList.remove('hidden');
+            document.getElementById('btn-stop-chrono').classList.add('hidden');
+            document.getElementById('btn-start-chrono').innerText = "Recommencer";
+            document.getElementById('chrono-feedback').classList.remove('hidden');
+        }
+
+        window.onload = () => {
+            loadVoices();
+        };
+
+    </script>
+</body>
+</html>
